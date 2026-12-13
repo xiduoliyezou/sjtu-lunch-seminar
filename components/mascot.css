@@ -1,0 +1,123 @@
+/* ============================================================
+ * 看板娘组件 · 样式（自包含，不依赖宿主页面 CSS 变量）
+ * 引入：<link rel="stylesheet" href="components/mascot.css">
+ * 素材相对路径：../assets/（图片在 CSS 里用相对定位时按此推算）
+ * 组件清单：
+ *   1 开场 GALGAME 引导层
+ *   2 举牌动画按钮
+ *   3 抽屉 / 弹层双模式视频位
+ *   4 飞行彩蛋（15 帧精灵 + 数据流尾焰 + 爆字裂纹）
+ * ============================================================ */
+
+:root{
+  --m-blue-deep:#1E5FBF; --m-blue-mid:#2A78D6; --m-blue-accent:#2A78D6;
+  --m-line:rgba(42,120,214,.16); --m-line-bright:rgba(42,120,214,.45);
+  --m-text:#153255; --m-text-dim:#5E7A99;
+}
+
+/* ---------- 组件 1：开场 GALGAME 引导层 ---------- */
+#introOverlay{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;justify-content:flex-end;
+  background:url("../assets/intro_bg.jpg") center/cover no-repeat #0B2A5B;overflow:hidden;
+  transition:opacity .5s ease;}
+#introOverlay::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,28,66,.35) 0%,rgba(7,28,66,.15) 40%,rgba(7,28,66,.45) 100%);pointer-events:none}
+#introOverlay.away{opacity:0;pointer-events:none}
+#introOverlay .intro-deco{position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(circle at 20% 30%,rgba(103,190,249,.16),transparent 40%),radial-gradient(circle at 85% 20%,rgba(42,120,214,.10),transparent 42%);}
+.intro-hero{position:absolute;left:1%;bottom:2%;height:96%;max-height:860px;image-rendering:pixelated;
+  filter:drop-shadow(0 10px 18px rgba(30,95,191,.25));transition:transform .9s cubic-bezier(.5,0,.2,1),opacity .9s ease;}
+.intro-hero.leave{transform:translateX(-140%) rotate(-6deg);opacity:0}
+.intro-dialog{position:absolute;left:34%;right:4%;bottom:6%;width:auto;max-width:820px;
+  background:rgba(255,255,255,.9);border:1.5px solid var(--m-line-bright);border-radius:18px;
+  box-shadow:0 18px 40px rgba(30,95,191,.18);padding:22px 28px 20px;backdrop-filter:blur(8px);}
+.intro-name{display:inline-block;margin-bottom:12px;padding:5px 16px;border-radius:12px;
+  background:linear-gradient(135deg,var(--m-blue-mid),var(--m-blue-deep));color:#fff;font-size:15px;font-weight:700;letter-spacing:1px;
+  box-shadow:0 4px 12px rgba(42,120,214,.3);}
+.intro-text{font-size:18px;line-height:1.9;color:var(--m-text);min-height:54px;letter-spacing:.5px}
+.intro-text .cursor{display:inline-block;width:2px;height:1em;background:var(--m-blue-accent);margin-left:3px;vertical-align:-2px;animation:introBlink .9s steps(1) infinite}
+@keyframes introBlink{50%{opacity:0}}
+.intro-brand{position:absolute;left:26px;bottom:12px;font-size:12px;color:var(--m-text-dim);letter-spacing:1px}
+.intro-skip{position:absolute;right:22px;bottom:12px;font-size:12px;color:var(--m-blue-accent);opacity:.85}
+@media (max-width:768px){
+  .intro-hero{left:2%;height:60%;bottom:10%}
+  .intro-dialog{left:6%;right:6%;bottom:5%;width:auto;padding:16px 18px}
+  .intro-text{font-size:15px}
+}
+
+/* ---------- 组件 2：举牌动画按钮 ---------- */
+.mascot-btn{padding:0;border:none;background:transparent;border-radius:16px;width:100%;height:118px;min-width:0;flex:none;cursor:pointer}
+.mb-stage{position:relative;width:100%;height:100%;image-rendering:pixelated;background:linear-gradient(180deg,#DCEEFB 0%,#F4F9FE 100%);overflow:hidden;border-radius:16px}
+.mb-video{width:100%;height:100%;object-fit:contain;display:block;background:transparent}
+
+/* ---------- 组件 3：抽屉 / 弹层双模式视频位 ---------- */
+.vk-stage{display:flex;justify-content:center;margin-bottom:12px}
+.vk-stage img{width:96px;height:auto;display:block;image-rendering:pixelated}
+.vk-stage video{width:150px;height:150px;display:block;border-radius:12px;object-fit:cover;image-rendering:pixelated;background:#EAF2FB}
+
+/* ---------- 组件 4：飞行彩蛋（15 帧精灵 + 数据流尾焰 + 爆字裂纹） ---------- */
+.fly-layer{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+.fly-mascot{position:absolute;top:16%;left:0;width:168px;aspect-ratio:128/160;animation:flyAcross 1.9s linear forwards}
+.fly-mascot .fr{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 12px rgba(56,189,248,.75));opacity:0;}
+.fly-mascot .fr.f1{animation:fr1 .8s steps(1) infinite}
+.fly-mascot .fr.f2{animation:fr2 .8s steps(1) infinite}
+.fly-mascot .fr.f3{animation:fr3 .8s steps(1) infinite}
+.fly-mascot .fr.f4{animation:fr4 .8s steps(1) infinite}
+.fly-mascot .fr.f5{animation:fr5 .8s steps(1) infinite}
+.fly-mascot .fr.f6{animation:fr6 .8s steps(1) infinite}
+.fly-mascot .fr.f7{animation:fr7 .8s steps(1) infinite}
+.fly-mascot .fr.f8{animation:fr8 .8s steps(1) infinite}
+.fly-mascot .fr.f9{animation:fr9 .8s steps(1) infinite}
+.fly-mascot .fr.f10{animation:fr10 .8s steps(1) infinite}
+.fly-mascot .fr.f11{animation:fr11 .8s steps(1) infinite}
+.fly-mascot .fr.f12{animation:fr12 .8s steps(1) infinite}
+.fly-mascot .fr.f13{animation:fr13 .8s steps(1) infinite}
+.fly-mascot .fr.f14{animation:fr14 .8s steps(1) infinite}
+.fly-mascot .fr.f15{animation:fr15 .8s steps(1) infinite}
+@keyframes fr1{0%,6.6%{opacity:1}7%,100%{opacity:0}}
+@keyframes fr2{0%,6.6%{opacity:0}7%,13.3%{opacity:1}14%,100%{opacity:0}}
+@keyframes fr3{0%,13.3%{opacity:0}14%,20%{opacity:1}21%,100%{opacity:0}}
+@keyframes fr4{0%,20%{opacity:0}21%,26.6%{opacity:1}27%,100%{opacity:0}}
+@keyframes fr5{0%,26.6%{opacity:0}27%,33.3%{opacity:1}34%,100%{opacity:0}}
+@keyframes fr6{0%,33.3%{opacity:0}34%,40%{opacity:1}41%,100%{opacity:0}}
+@keyframes fr7{0%,40%{opacity:0}41%,46.6%{opacity:1}47%,100%{opacity:0}}
+@keyframes fr8{0%,46.6%{opacity:0}47%,53.3%{opacity:1}54%,100%{opacity:0}}
+@keyframes fr9{0%,53.3%{opacity:0}54%,60%{opacity:1}61%,100%{opacity:0}}
+@keyframes fr10{0%,60%{opacity:0}61%,66.6%{opacity:1}67%,100%{opacity:0}}
+@keyframes fr11{0%,66.6%{opacity:0}67%,73.3%{opacity:1}74%,100%{opacity:0}}
+@keyframes fr12{0%,73.3%{opacity:0}74%,80%{opacity:1}81%,100%{opacity:0}}
+@keyframes fr13{0%,80%{opacity:0}81%,86.6%{opacity:1}87%,100%{opacity:0}}
+@keyframes fr14{0%,86.6%{opacity:0}87%,93.3%{opacity:1}94%,100%{opacity:0}}
+@keyframes fr15{0%,93.3%{opacity:0}94%,100%{opacity:1}}
+.fly-bin{position:absolute;font-family:"Consolas",monospace;font-weight:700;color:#4EA8FF;text-shadow:0 0 6px rgba(78,168,255,.85);white-space:nowrap;will-change:transform,opacity}
+@keyframes flyAcross{
+  0%{transform:translateX(-160px) translateY(0)}
+  25%{transform:translateX(20vw) translateY(calc(-1.75vw - 10px))}
+  50%{transform:translateX(38vw) translateY(calc(-3.33vw + 6px))}
+  55%{transform:translateX(39vw) translateY(calc(-3.42vw + 7px))}
+  70%{transform:translateX(58vw) translateY(calc(-5.08vw - 6px))}
+  85%{transform:translateX(86vw) translateY(calc(-7.53vw - 2px))}
+  100%{transform:translateX(118vw) translateY(calc(-10.33vw + 0px))}
+}
+
+/* 彩蛋配套：裂纹层 + 爆字层 + 整屏轻震 */
+#crackLayer{position:fixed;inset:0;z-index:98;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .4s ease;}
+#crackLayer.show{opacity:1;}
+.crack-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.crack-svg path{fill:none;stroke:#0b0b0b;stroke-linecap:round;stroke-linejoin:round;}
+.crack-svg path.thin{stroke:#222;stroke-width:1.2;}
+@keyframes crackFade{0%{opacity:0}100%{opacity:1}}
+#crackLayer.show .crack-svg{animation:crackFade .4s ease forwards}
+body.shake .page,body.shake .header,body.shake .nav,body.shake footer,body.shake main{animation:screenShake .5s ease;}
+@keyframes screenShake{0%{transform:translate(0,0)}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,2px)}100%{transform:translate(0,0)}}
+#easterToast{position:fixed;left:50%;bottom:0;transform:translateX(-50%) translateY(16px);z-index:99;pointer-events:none;width:100%;text-align:center;opacity:0;transition:opacity .35s ease,transform .35s ease;}
+#easterToast.show{animation:burstPop .45s cubic-bezier(.22,1,.36,1) forwards;opacity:1;}
+#easterToast img{display:block;width:min(82vw,1200px);height:auto;margin:0 auto;}
+@keyframes burstPop{
+  0%{opacity:0;transform:translateX(-50%) translateY(16px) scale(.6)}
+  60%{opacity:1;transform:translateX(-50%) scale(1.05)}
+  100%{opacity:1;transform:translateX(-50%) scale(1)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .fly-mascot,.fly-mascot .fr{animation:none}
+  .fly-mascot .fr.f1{opacity:1}
+}

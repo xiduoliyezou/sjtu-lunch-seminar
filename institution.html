@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="全球午餐会讲者所在单位讲座列表。">
+  <title>单位讲座 · 全球午餐会</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="detail-page">
+  <div class="space-glow" aria-hidden="true"></div>
+  <div class="space-noise" aria-hidden="true"></div>
+  <header class="topbar detail-topbar">
+    <a class="brand" href="index.html?view=atlas" aria-label="返回全球午餐会讲者单位星图">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 44 44" fill="none"><circle cx="22" cy="22" r="8.5" stroke="currentColor" stroke-width="1.5"/><ellipse cx="22" cy="22" rx="19" ry="8" transform="rotate(-24 22 22)" stroke="currentColor" stroke-width="1.2"/><circle cx="37" cy="14" r="2.5" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-copy"><strong>全球午餐会</strong><small>GLOBAL LUNCH TALKS</small></span>
+    </a>
+    <a id="back-link" class="back-link" href="index.html?view=atlas">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14.5 5-7 7 7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      返回 3D 星图
+    </a>
+  </header>
+
+  <main class="detail-shell">
+    <div class="detail-breadcrumb"><span>讲者单位星图</span><i>/</i><span>单位讲座</span></div>
+    <section id="institution-hero" class="institution-hero">
+      <div class="eyebrow">INSTITUTION PROFILE</div>
+      <h1 id="institution-name">正在载入…</h1>
+      <div class="institution-location">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="10" r="2.3" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span id="institution-location"></span>
+        <span id="precision-badge" class="precision-badge"></span>
+      </div>
+      <div class="institution-stats">
+        <div><strong id="institution-talks">—</strong><span>场讲座</span></div>
+        <div><strong id="institution-speakers">—</strong><span>位讲者</span></div>
+        <div><strong id="institution-years">—</strong><span>讲座年份</span></div>
+      </div>
+    </section>
+
+    <section class="lectures-section" aria-labelledby="lectures-heading">
+      <div class="lectures-header">
+        <div><div class="eyebrow">LECTURE ARCHIVE</div><h2 id="lectures-heading">讲座记录</h2></div>
+        <label class="search-box lecture-search" for="lecture-search">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <input id="lecture-search" type="search" autocomplete="off" placeholder="搜索讲座或讲者" aria-label="搜索本单位的讲座或讲者">
+        </label>
+      </div>
+      <div class="lecture-result-meta"><span id="lecture-result-count"></span><span>按日期从新到旧排列</span></div>
+      <div id="lecture-list" class="lecture-list"></div>
+      <div id="lecture-empty" class="empty-state" hidden><strong>没有找到匹配的讲座</strong><span>试试其他关键词。</span></div>
+    </section>
+  </main>
+
+  <footer class="detail-footer"><span id="detail-source"></span><span>视频链接将在新标签页打开</span></footer>
+
+  <script src="data/lectures.js?v=20261211"></script>
+  <script src="institution.js?v=20261215"></script>
+</body>
+</html>

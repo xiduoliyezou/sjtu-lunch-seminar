@@ -1,0 +1,202 @@
+{
+  "source": "交大午餐会讲座数据_完整版/data/catalog.json",
+  "note": "完整版相对全球午餐会讲者总表.csv 的补录。单位与城市经讲者主页、论文、主办方公告或回放内容核实；无法核实者明确标为未公开。",
+  "talks": [
+    {
+      "id": "supp-2021-spring-08",
+      "date": "2021-04-16",
+      "title": "【2021春季全球午餐会第8期】Your Noise, My Superpower — Use Side Channels for Novel Mobile Applications",
+      "speaker": "Yi-Chao Chen",
+      "affiliation": "上海交通大学",
+      "city": "上海",
+      "region": "中国",
+      "bv": "BV1U64y1v7qE",
+      "links": [
+        { "label": "B站回放", "url": "https://www.bilibili.com/video/BV1U64y1v7qE/" }
+      ],
+      "note": "回放标题页署名 Yi-Chao Chen；标题页单位为 Shanghai Jiao Tong University, Department of Computer Science & Engineering，按学校层级归入上海交通大学。已通过 B站回放标题页核实。"
+    },
+    {
+      "id": "supp-2021-autumn-05",
+      "date": "2021-10-15",
+      "title": "【2021秋季全球午餐会第5期】Siren: Byzantine-robust Federated Learning via Proactive Alarming",
+      "speaker": "Hanxi Guo（郭含熙）",
+      "affiliation": "上海交通大学",
+      "city": "上海",
+      "region": "中国",
+      "bv": "BV173411C7fF",
+      "links": [
+        { "label": "B站回放", "url": "https://www.bilibili.com/video/BV173411C7fF/" },
+        { "label": "论文作者页", "url": "https://hanxiguo.me/" }
+      ],
+      "note": "回放封面与论文作者页显示讲者为上海交通大学 Hanxi Guo。"
+    },
+    {
+      "id": "supp-2021-autumn-06",
+      "date": "2021-10-22",
+      "title": "【2021秋季全球午餐会第6期】Decentralized Finance: Another Overview of Blockchain's Use Cases",
+      "speaker": "Yujia（@yujia）",
+      "affiliation": "QuarkChain",
+      "city": "圣马特奥（总部）",
+      "region": "美国",
+      "bv": "BV1x3411y7J8",
+      "links": [
+        { "label": "B站回放", "url": "https://www.bilibili.com/video/BV1x3411y7J8/" },
+        { "label": "团队交大活动记录", "url": "https://medium.com/@quarkchaincn/%E4%B8%A4%E5%9C%BA%E5%89%8D%E6%B2%BF%E6%8A%80%E6%9C%AF%E8%AE%B2%E5%BA%A7%E6%8F%AD%E9%9C%B23-0%E7%89%88%E8%B7%A8%E9%93%BE%E6%A1%A5%E5%8F%91%E5%B1%95%E6%96%B9%E5%90%91-quarkchain%E4%BA%A4%E5%A4%A7-%E7%9C%81%E4%BA%B2-b62dc774b302" }
+      ],
+      "note": "回放幻灯片署名 @yujia；同一日 QuarkChain 团队参加交大全球午餐讲座。讲者全名未在公开资料中展开。"
+    },
+    {
+      "id": "supp-2024-spring-06",
+      "date": "2024-04-07",
+      "title": "【2024春季全球午餐会第6期】Enabled Interaction in Extended Reality",
+      "speaker": "Junxiao (Shawn) Shen",
+      "affiliation": "University of Cambridge",
+      "city": "剑桥",
+      "region": "英国",
+      "bv": "",
+      "links": [],
+      "note": "讲座时期讲者主页与论文单位为 University of Cambridge。"
+    },
+    {
+      "id": "supp-2024-spring-08",
+      "date": "2024-04-19",
+      "title": "【2024春季全球午餐会第8期】Translating \"AI for Omics\" into \"Precision Therapy\" and beyond",
+      "speaker": "刘琦",
+      "affiliation": "同济大学",
+      "city": "上海",
+      "region": "中国",
+      "bv": "",
+      "links": [
+        { "label": "讲座信息", "url": "https://kjc.ecnu.edu.cn/6a/06/c8781a682502/page.htm" }
+      ],
+      "note": "同济大学生命科学与技术学院生物信息系长聘教授。"
+    },
+    {
+      "id": "supp-2024-autumn-03",
+      "date": "2024-10-18",
+      "title": "【2024秋季全球午餐会第3期，同题补录】用于构建高性能FPGA加速器的编译技术研究",
+      "speaker": "张炜创",
+      "affiliation": "上海交通大学",
+      "city": "上海",
+      "region": "中国",
+      "bv": "",
+      "links": [
+        { "label": "讲者介绍", "url": "https://ccf.org.cn/sys2025/speaker_d_1272" }
+      ],
+      "note": "完整版标注与2024秋第2期同题同日、疑为重复收录。为保留完整版记录暂单列，标题已注明同题补录。"
+    },
+    {
+      "id": "supp-2024-autumn-11",
+      "date": "2024-12-13",
+      "title": "【2024秋季全球午餐会第11期】基于疗效预测生物标志物的精准精神疾病药物开发",
+      "speaker": "吴畏",
+      "affiliation": "上海交通大学医学院松江研究院",
+      "city": "上海",
+      "region": "中国",
+      "bv": "",
+      "links": [
+        { "label": "学院讲座信息", "url": "https://www.seiee.sjtu.edu.cn/index_xykd/11540.html" }
+      ],
+      "note": "讲者为上海交通大学医学院松江研究院资深研究员。"
+    },
+    {
+      "id": "supp-2025-autumn-03",
+      "date": "2025-10-17",
+      "title": "【2025秋季全球午餐会第3期】Associative Transformer",
+      "speaker": "Yuwei Sun",
+      "affiliation": "上海科学智能研究院",
+      "city": "上海",
+      "region": "中国",
+      "bv": "",
+      "links": [
+        { "label": "讲者主页", "url": "https://yuweisunn.github.io/" }
+      ],
+      "note": "讲者主页显示其为 Shanghai Academy of AI for Science 高级研究员。"
+    },
+    {
+      "id": "supp-2026-autumn-01",
+      "date": "2026-09-18",
+      "title": "【2026秋季全球午餐会第1期】全栈AI开源——从算力到智能体的技术共享",
+      "speaker": "韩泽耀",
+      "affiliation": "沐曦股份",
+      "city": "上海",
+      "region": "中国",
+      "bv": "",
+      "links": [
+        { "label": "学院讲座信息", "url": "https://www.cs.sjtu.edu.cn/xshd/1895.html" }
+      ],
+      "note": "沐曦股份应用生态负责人。"
+    },
+    {
+      "id": "supp-2026-autumn-06",
+      "date": "2026-11-06",
+      "title": "【2026秋季全球午餐会第6期】分析量子性质测试复杂度的统一框架",
+      "speaker": "王启圣",
+      "affiliation": "上海交通大学",
+      "city": "上海",
+      "region": "中国",
+      "bv": "",
+      "links": [
+        { "label": "学院讲座信息", "url": "https://www.cs.sjtu.edu.cn/xshd/2034.html" }
+      ],
+      "note": "上海交通大学计算机学院副教授。"
+    },
+    {
+      "id": "supp-2026-autumn-07",
+      "date": "2026-11-13",
+      "title": "【2026秋季全球午餐会第7期】自动驾驶世界模型的场景生成与闭环评估",
+      "speaker": "李博涵",
+      "affiliation": "上海交通大学",
+      "city": "上海",
+      "region": "中国",
+      "bv": "",
+      "links": [
+        { "label": "学院讲座信息", "url": "https://www.cs.sjtu.edu.cn/xshd/2054.html" }
+      ],
+      "note": "上海交通大学计算机科学与技术专业博士生。"
+    },
+    {
+      "id": "supp-2026-autumn-08",
+      "date": "2026-11-20",
+      "title": "【2026秋季全球午餐会第8期】广义蒸馏视角下的多模态大模型后训练",
+      "speaker": "魏来",
+      "affiliation": "上海交通大学",
+      "city": "上海",
+      "region": "中国",
+      "bv": "",
+      "links": [
+        { "label": "学院讲座信息", "url": "https://www.cs.sjtu.edu.cn/xshd/2063.html" }
+      ],
+      "note": "上海交通大学计算机学院2024级直博生。"
+    },
+    {
+      "id": "supp-2026-autumn-09",
+      "date": "2026-11-27",
+      "title": "【2026秋季全球午餐会第9期】从模型到行动：具身智能推理系统的设计与优化",
+      "speaker": "周楷竣",
+      "affiliation": "上海交通大学",
+      "city": "上海",
+      "region": "中国",
+      "bv": "",
+      "links": [
+        { "label": "学院讲座信息", "url": "https://www.cs.sjtu.edu.cn/xshd/2084.html" }
+      ],
+      "note": "上海交通大学计算机学院并行与分布式系统研究所博士生。"
+    },
+    {
+      "id": "supp-2026-autumn-10",
+      "date": "2026-12-04",
+      "title": "【2026秋季全球午餐会第10期】面向长程软件开发任务的智能体强化学习方法",
+      "speaker": "董益宏",
+      "affiliation": "上海交通大学",
+      "city": "上海",
+      "region": "中国",
+      "bv": "",
+      "links": [
+        { "label": "学院讲座信息", "url": "https://www.cs.sjtu.edu.cn/xshd/2107.html" }
+      ],
+      "note": "上海交通大学计算机学院长聘教轨助理教授。"
+    }
+  ]
+}

@@ -1,0 +1,1192 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全球午餐会导航看板 · Global Lunch Seminar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23061020'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f2c879' stroke-width='2'/%3E%3Cellipse cx='16' cy='16' rx='9.4' ry='4.2' fill='none' stroke='%23f2c879' stroke-width='1.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="components/bgm.css">
+<link rel="stylesheet" href="components/mascot.css">
+<link rel="stylesheet" href="styles.css">
+<style>
+  :root{
+    --surface-1:#fcfcfb; --page:#f9f9f7;
+    --ink-1:#0b0b0b; --ink-2:#52514e; --ink-3:#898781;
+    --grid:#e1e0d9; --axis:#c3c2b7;
+    --border:rgba(11,11,11,0.10);
+    --accent:#2a78d6; --accent-soft:rgba(42,120,214,0.10);
+  }
+  :root[data-theme="dark"]{
+    --surface-1:#1a1a19; --page:#0d0d0d;
+    --ink-1:#f0efec; --ink-2:#c9c7bd; --ink-3:#a3a099;
+    --grid:#2c2c2a; --axis:#383835;
+    --border:rgba(255,255,255,0.10);
+    --accent:#3987e5; --accent-soft:rgba(57,135,229,0.14);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--page);color:var(--ink-1);
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 22px 64px}
+
+  /* ---------- 头部 ---------- */
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px}
+  h1{font-size:23px;margin:0;letter-spacing:.4px}
+  .sub{color:var(--ink-2);font-size:13px;margin-top:3px}
+  .controls{display:flex;gap:8px}
+  .ctl{border:1px solid var(--border);background:var(--surface-1);color:var(--ink-1);
+       border-radius:9px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+  .ctl:hover{border-color:var(--ink-3)}
+
+/* ---------- 门户卡片 ---------- */
+  .hub{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:16px}
+  @media(max-width:1000px){.hub{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:860px){.hub{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:480px){.hub{grid-template-columns:1fr}}
+  .portal{position:relative;overflow:hidden;text-align:left;cursor:pointer;
+    background:var(--surface-1);border:1px solid var(--border);border-radius:18px;
+    padding:20px 20px 18px;font-family:inherit;color:inherit;
+    transition:transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s, border-color .28s}
+  .portal:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(0,0,0,.13);border-color:var(--accent)}
+  .portal.active{border-color:var(--accent);background:var(--accent-soft)}
+  .portal .glyph{position:absolute;right:-14px;top:-14px;width:92px;height:92px;opacity:.16;
+    color:var(--accent);transition:transform .45s cubic-bezier(.2,.8,.2,1), opacity .3s}
+  .portal:hover .glyph{transform:rotate(90deg) scale(1.12);opacity:.3}
+  .portal.active .glyph{opacity:.34}
+  .p-num{font-size:40px;font-weight:680;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+  .p-label{font-size:14px;font-weight:600;margin-top:8px}
+  .p-hint{font-size:12px;color:var(--ink-3);margin-top:4px;display:flex;align-items:center;gap:4px}
+  .p-hint .arrow{transition:transform .25s}
+  .portal:hover .p-hint .arrow{transform:translateX(3px)}
+
+  .statline{font-size:12.5px;color:var(--ink-3);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 10px}
+  .statline b{font-weight:600;color:var(--ink-2)}
+
+  /* ---------- 筛选栏 ---------- */
+  .filters{background:var(--surface-1);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+  .frow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+  .frow:last-child{margin-bottom:0}
+  .flabel{font-size:12px;color:var(--ink-3);min-width:56px;flex:none}
+  .search{flex:1;min-width:220px;border:1px solid var(--border);border-radius:9px;padding:8px 12px;
+          font-size:13.5px;font-family:inherit;background:var(--page);color:var(--ink-1)}
+  .search:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+  .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--page);
+        color:var(--ink-1);border-radius:999px;padding:4px 11px;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .chip:hover{border-color:var(--ink-3)}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chip.on .dot{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+  .chip .cnt{opacity:.55;font-size:11px}
+  .chip.on .cnt{opacity:.8}
+  .dot{width:8px;height:8px;border-radius:50%;flex:none}
+  .chiprow{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+  select{padding:7px 10px;border:1px solid var(--border);border-radius:9px;font-size:13px;font-family:inherit;
+         background:var(--page);color:var(--ink-1)}
+  .clear{background:none;border:none;color:var(--accent);font-size:12px;cursor:pointer;font-family:inherit;flex:none}
+  .clear:hover{text-decoration:underline}
+  .modebar{margin-left:auto;font-size:13px;color:var(--ink-2);white-space:nowrap}
+
+  .activebar{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;padding-top:10px;
+    border-top:1px dashed var(--grid)}
+  .activebar[hidden]{display:none}
+  .fchip{display:inline-flex;align-items:center;gap:5px;background:var(--accent-soft);color:var(--accent);
+    border:1px solid transparent;border-radius:999px;padding:3px 6px 3px 10px;font-size:12px;max-width:280px}
+  .fchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fchip button{border:none;background:none;color:inherit;font-size:14px;line-height:1;cursor:pointer;padding:0 3px;opacity:.7}
+  .fchip button:hover{opacity:1}
+
+  /* ---------- 图表 ---------- */
+  .charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px;margin-bottom:18px;align-items:start}
+  @media(max-width:760px){.charts{grid-template-columns:1fr}}
+  .panel{background:var(--surface-1);border:1px solid var(--border);border-radius:16px;padding:16px}
+  .panel h2{font-size:13.5px;margin:0 0 10px;font-weight:620}
+  .panel svg{width:100%;height:auto;display:block}
+  .panel .lbl{font-size:12px;fill:var(--ink-2)}
+  .panel .val{font-size:12px;fill:var(--ink-1);font-weight:600}
+  .panel .tick{font-size:11px;fill:var(--ink-3)}
+  .panel .axis-line{stroke:var(--grid)}
+  .cbar{fill:var(--accent)}
+  .panel .cbar{cursor:pointer;transition:opacity .15s}
+  .panel .cbar:hover{opacity:.75}
+
+  /* ---------- 内容区 ---------- */
+  .group{margin-bottom:26px}
+  .ghead{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--grid)}
+  .ghead h2{font-size:17px;margin:0;font-weight:680;display:flex;align-items:center;gap:8px}
+  .ghead .gdot{width:9px;height:9px;border-radius:2px;transform:rotate(45deg);display:inline-block}
+  .ghead .gcount{font-size:12.5px;color:var(--ink-3);font-weight:400}
+  .ghead .gsub{font-size:12px;color:var(--ink-3);margin-left:2px;font-weight:400}
+
+  .timeline{position:relative}
+  .trow{position:relative;display:flex;gap:16px;padding:0 0 18px}
+  .trow:last-child{padding-bottom:0}
+  .trail{position:relative;width:82px;flex:none;text-align:right;padding-top:2px}
+  .trail .d{font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .trail .s{font-size:11px;color:var(--ink-3)}
+  .trail .dot{position:absolute;right:-1px;top:7px;width:9px;height:9px;border-radius:50%;
+              background:var(--accent);box-shadow:0 0 0 3px var(--page)}
+  .trail .line{position:absolute;right:3px;top:16px;bottom:-4px;width:1px;background:var(--grid)}
+  .trow:last-child .line{display:none}
+  .tcard{flex:1;min-width:0;background:var(--surface-1);border:1px solid var(--border);border-radius:14px;
+         overflow:hidden;display:flex;transition:transform .22s, box-shadow .22s}
+  .tcard:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(0,0,0,.10)}
+  .tc-cover{width:150px;flex:none;aspect-ratio:16/10;background:var(--grid);overflow:hidden}
+  .tc-cover a{display:block;height:100%}
+  .tc-cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .tc-body{padding:12px 16px;flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+  .tc-title{font-size:15px;font-weight:620;line-height:1.4;color:inherit;text-decoration:none;display:block}
+  a.tc-title:hover{color:var(--accent)}
+  .tc-meta{font-size:12.5px;color:var(--ink-2);display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+  .tc-abs{font-size:12.5px;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tc-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+  @media(max-width:560px){.tc-cover{width:104px}.trail{width:66px}}
+
+  .gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+  .ecard{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;overflow:hidden;
+         display:flex;flex-direction:column;transition:transform .22s, box-shadow .22s}
+  .ecard:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(0,0,0,.10)}
+  .ec-cover{aspect-ratio:16/9;background:var(--grid);position:relative;overflow:hidden}
+  .ec-cover a{display:block;height:100%}
+  .ec-cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .ec-badge{position:absolute;left:9px;top:9px;background:rgba(0,0,0,.6);color:#fff;font-size:10.5px;padding:2px 7px;border-radius:6px;pointer-events:none}
+  .ec-body{padding:11px 13px 13px;display:flex;flex-direction:column;gap:7px;flex:1}
+  .ec-title{font-size:14px;font-weight:620;line-height:1.4;color:inherit;text-decoration:none;display:block}
+  a.ec-title:hover{color:var(--accent)}
+  .ec-meta{font-size:12px;color:var(--ink-2);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+  .ec-abs{font-size:12px;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ec-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+
+  .noimg{display:flex;align-items:center;justify-content:center;background:
+    linear-gradient(135deg, var(--accent-soft), var(--page))}
+  .noimg span{font-size:12px;color:var(--ink-3);letter-spacing:.06em}
+
+  .tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:2px 8px;border-radius:999px;
+       background:var(--page);border:1px solid var(--border);color:var(--ink-2);
+       font-family:inherit;line-height:1.6}
+  .tag.topic{color:var(--ink-3);border-style:dashed}
+  button.tag{cursor:pointer;transition:border-color .16s,color .16s}
+  button.tag:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* 可点击的讲者 / 学期 / 日期 */
+  .lk{font:inherit;color:var(--accent);background:none;border:none;padding:0;cursor:pointer;
+      border-bottom:1px dashed var(--border);font-size:inherit;line-height:inherit;text-align:inherit}
+  .lk:hover{border-bottom-style:solid;border-bottom-color:currentColor}
+  .lk-mono{font-variant-numeric:tabular-nums}
+  .trail .lk{font-size:inherit}
+  .muted{color:var(--ink-3)}
+
+  .group-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--ink-3);font-size:12.5px;
+    padding:12px 14px;border:1px dashed var(--grid);border-radius:12px;margin-top:4px}
+  .group-note .lk{border-bottom-color:var(--ink-3)}
+
+  .empty{text-align:center;color:var(--ink-3);padding:52px 0;font-size:14px}
+  .foot{margin-top:26px;font-size:12px;color:var(--ink-3);text-align:center;line-height:1.7}
+
+  /* ---------- 组件整合：音乐按钮 / 看板娘 / 向导面板 ---------- */
+  #musicBtn{margin:0}
+  [data-theme="dark"] .music-btn:not(.on){background:var(--surface-1);color:var(--accent);border-color:var(--border)}
+
+  /* 整屏轻震：宿主页面根容器是 .wrap */
+  body.shake .wrap{animation:screenShake .5s ease}
+
+  /* 看板娘停靠位 */
+  #mascotDock{position:fixed;right:18px;bottom:18px;width:158px;z-index:70;
+    display:flex;flex-direction:column;align-items:stretch;gap:6px}
+  #dockToggle{align-self:flex-end;border:1px solid var(--border);background:var(--surface-1);color:var(--ink-2);
+    font-family:inherit;font-size:11px;line-height:1;padding:5px 9px;border-radius:999px;cursor:pointer;opacity:.9}
+  #dockToggle:hover{color:var(--ink-1);border-color:var(--ink-3)}
+  .dock-tip{font-size:11px;color:var(--ink-3);text-align:center;background:var(--surface-1);
+    border:1px solid var(--border);border-radius:999px;padding:4px 8px}
+  #mascotDock.min{width:auto}
+  #mascotDock.min #mascotSlot,#mascotDock.min .dock-tip{display:none}
+  @media(max-width:640px){#mascotDock{right:10px;bottom:10px;width:112px}}
+
+  /* 向导面板 */
+  #guidePanel{position:fixed;right:18px;bottom:208px;width:min(90vw,336px);z-index:69;
+    background:var(--surface-1);border:1px solid var(--border);border-radius:16px;
+    box-shadow:0 18px 44px rgba(0,0,0,.18);padding:14px 14px 12px;
+    opacity:0;transform:translateY(12px);pointer-events:none;
+    transition:opacity .26s ease, transform .26s cubic-bezier(.2,.8,.2,1)}
+  #guidePanel.open{opacity:1;transform:translateY(0);pointer-events:auto}
+  .gp-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .gp-title{font-size:13px;font-weight:640;flex:1}
+  .gp-close{border:none;background:none;color:var(--ink-3);font-size:16px;line-height:1;cursor:pointer;padding:0 2px}
+  .gp-close:hover{color:var(--ink-1)}
+  #guidePanel .vk-stage{margin:2px 0 10px}
+  .gp-body{display:flex;flex-direction:column;gap:7px}
+  .gp-talk{font-size:13.5px;font-weight:620;line-height:1.45}
+  .gp-talk:hover{color:var(--accent)}
+  .gp-meta{font-size:11.5px;color:var(--ink-3)}
+  .gp-abs{font-size:12px;color:var(--ink-2);line-height:1.65;
+    display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .gp-actions{display:flex;gap:8px;margin-top:11px}
+  .gp-actions .ctl{flex:1;text-align:center}
+  @media(max-width:640px){#guidePanel{right:10px;bottom:200px}}
+
+  /* ---------- 星图视图（3D 地球）与看板的衔接 ---------- */
+  #atlasView .header-stats{margin-left:auto}
+  #atlasView .atlas-back{margin-left:18px;flex:none}
+  .portal-atlas .p-num{letter-spacing:-.5px}
+  #atlasView.atlas-view{isolation:isolate}
+
+  /* file:// 直开时的本地服务提示 */
+  #atlasServerNotice{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
+    padding:24px;background:rgba(3,7,19,.92)}
+  #atlasServerNotice[hidden]{display:none}
+  #atlasServerNotice .asn-card{max-width:520px;padding:28px 28px 24px;border:1px solid rgba(148,181,224,.24);
+    border-radius:16px;background:#0a1526;color:#dbe7f5;font-size:13px;line-height:1.75}
+  #atlasServerNotice .eyebrow{display:block;margin-bottom:8px;color:#f2c879;font-size:9px;letter-spacing:.16em}
+  #atlasServerNotice strong{display:block;margin-bottom:10px;font-size:17px;font-weight:600}
+  #atlasServerNotice p{margin:0 0 10px;color:#a9bdc8}
+  #atlasServerNotice code{padding:1px 5px;border-radius:4px;background:rgba(114,201,213,.12);color:#9fdbe6;font-size:12px}
+  #atlasServerNotice .atlas-back{margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 data-i18n="title">全球午餐会导航看板</h1>
+      <div class="sub" data-i18n="sub">上海交通大学计算机学院 · Global Lunch Seminar</div>
+      <div class="statline" id="statline"></div>
+    </div>
+    <div class="controls">
+      <button class="music-btn" id="musicBtn" type="button">♪ 背景音乐：未开启</button>
+      <button class="ctl" id="btnLang">中文 / EN</button>
+      <button class="ctl" id="btnTheme">☀ / ☾</button>
+    </div>
+  </header>
+
+  <section class="hub" id="hub">
+    <button class="portal active" data-mode="time" type="button">
+      <svg class="glyph" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="6" fill="currentColor"/><path d="M50 30v22l15 9" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+      <div class="p-num" id="numAll">0</div>
+      <div class="p-label" data-i18n="navAll">收录期数</div>
+      <div class="p-hint"><span data-i18n="hintAll">按时间顺序浏览全部场次</span><span class="arrow">→</span></div>
+    </button>
+    <button class="portal" data-mode="speaker" type="button">
+      <svg class="glyph" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="34" r="16" stroke="currentColor" stroke-width="4"/><path d="M22 84c2-18 12-26 28-26s26 8 28 26" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+      <div class="p-num" id="numSpeaker">0</div>
+      <div class="p-label" data-i18n="navSpeaker">演讲者</div>
+      <div class="p-hint"><span data-i18n="hintSpeaker">点讲者，进入他的场次</span><span class="arrow">→</span></div>
+    </button>
+    <button class="portal" data-mode="category" type="button">
+      <svg class="glyph" viewBox="0 0 100 100" fill="none"><rect x="16" y="16" width="30" height="30" rx="3" stroke="currentColor" stroke-width="4"/><rect x="54" y="16" width="30" height="30" rx="3" stroke="currentColor" stroke-width="4"/><rect x="16" y="54" width="30" height="30" rx="3" stroke="currentColor" stroke-width="4"/><rect x="54" y="54" width="30" height="30" rx="3" stroke="currentColor" stroke-width="4"/></svg>
+      <div class="p-num" id="numField">0</div>
+      <div class="p-label" data-i18n="navCategory">分类</div>
+      <div class="p-hint"><span data-i18n="hintCategory">按主题分类进入场次</span><span class="arrow">→</span></div>
+    </button>
+    <button class="portal" data-mode="term" type="button">
+      <svg class="glyph" viewBox="0 0 100 100" fill="none"><rect x="16" y="16" width="68" height="16" rx="4" stroke="currentColor" stroke-width="4"/><rect x="16" y="42" width="52" height="16" rx="4" stroke="currentColor" stroke-width="4"/><rect x="16" y="68" width="38" height="16" rx="4" stroke="currentColor" stroke-width="4"/></svg>
+      <div class="p-num" id="numSem">0</div>
+      <div class="p-label" data-i18n="navSem">学期</div>
+      <div class="p-hint"><span data-i18n="hintSem">按学期进入场次</span><span class="arrow">→</span></div>
+    </button>
+    <button class="portal portal-atlas" id="portalAtlas" type="button">
+      <svg class="glyph" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="38" stroke="currentColor" stroke-width="4"/><ellipse cx="50" cy="50" rx="38" ry="15" stroke="currentColor" stroke-width="3"/><path d="M50 12c14 13 20 24 20 38s-6 25-20 38c-14-13-20-24-20-38s6-25 20-38Z" stroke="currentColor" stroke-width="3"/></svg>
+      <div class="p-num" id="numUnits">0</div>
+      <div class="p-label" data-i18n="navAtlas">讲者星图</div>
+      <div class="p-hint"><span data-i18n="hintAtlas">3D 地球 · 按国家 / 单位</span><span class="arrow">→</span></div>
+    </button>
+  </section>
+
+  <section class="filters">
+    <div class="frow">
+      <span class="flabel" data-i18n="fSearch">内容</span>
+      <input class="search" id="q" type="search" data-i18n-ph="searchPh" placeholder="搜索标题 / 讲者 / 摘要 / 分类…">
+      <button class="clear" id="clear" data-i18n="clear">清除筛选</button>
+      <span class="modebar" id="modebar"></span>
+    </div>
+    <div class="frow"><span class="flabel" data-i18n="fYear">时间</span><div class="chiprow" id="yearChips"></div></div>
+    <div class="frow"><span class="flabel" data-i18n="fCategory">分类</span><div class="chiprow" id="catChips"></div></div>
+    <div class="frow">
+      <span class="flabel" data-i18n="fSpeaker">演讲者</span>
+      <select id="speakerSel"></select>
+      <span class="flabel" data-i18n="fSem" style="margin-left:10px">学期</span>
+      <select id="semSel"></select>
+    </div>
+    <div class="activebar" id="activeBar" hidden></div>
+  </section>
+
+  <section class="charts">
+    <div class="panel"><h2 data-i18n="chartSem">按学期分布</h2><div id="chartSem"></div></div>
+    <div class="panel"><h2 data-i18n="chartCat">按分类分布</h2><div id="chartField"></div></div>
+  </section>
+
+  <section id="content"></section>
+
+  <div class="foot" data-i18n="foot"></div>
+</div>
+
+<!-- 彩蛋配套容器 -->
+<div id="crackLayer" aria-hidden="true"></div>
+<div id="easterToast"></div>
+
+<!-- 看板娘停靠位 -->
+<div id="mascotDock">
+  <button id="dockToggle" type="button" aria-label="收起向导">收起</button>
+  <div id="mascotSlot"></div>
+  <div class="dock-tip">点我推荐 · 连点彩蛋</div>
+</div>
+
+<!-- 向导面板 -->
+<div id="guidePanel" role="dialog" aria-label="向导小姐推荐" aria-hidden="true">
+  <div class="gp-head">
+    <span class="gp-title">向导小姐 · 随便看看</span>
+    <button class="gp-close" id="gpClose" type="button" aria-label="关闭">×</button>
+  </div>
+  <div class="vk-stage" id="gpStage"></div>
+  <div class="gp-body" id="gpBody"></div>
+  <div class="gp-actions">
+    <button class="ctl" id="gpShuffle" type="button">换一个</button>
+    <button class="ctl" id="gpTop" type="button">回到顶部</button>
+  </div>
+</div>
+
+<!-- 开场引导层 -->
+<div id="introOverlay">
+  <div class="intro-deco"></div>
+  <img class="intro-hero" id="introHero" src="assets/cover_mascot.png" alt="向导小姐">
+  <div class="intro-dialog">
+    <span class="intro-name">向导小姐</span>
+    <div class="intro-text" id="introText"></div>
+    <span class="intro-brand">交大全球午餐会</span>
+    <span class="intro-skip">点击任意处继续 ▶</span>
+  </div>
+</div>
+
+<!-- 讲者单位 3D 星图视图（作为看板的第 5 个可交互界面） -->
+<section id="atlasView" class="atlas-view" hidden aria-label="讲者单位 3D 星图">
+<div class="space-glow" aria-hidden="true"></div>
+  <div id="globe" role="application" tabindex="0" aria-label="可旋转、缩放的全球午餐会讲者单位三维地球"></div>
+  <div class="space-noise" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" id="atlasBrand" href="#" role="button" aria-label="返回导航看板">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 44 44" fill="none">
+          <circle cx="22" cy="22" r="8.5" stroke="currentColor" stroke-width="1.5"/>
+          <ellipse cx="22" cy="22" rx="19" ry="8" transform="rotate(-24 22 22)" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="37" cy="14" r="2.5" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <strong>全球午餐会</strong>
+        <small>GLOBAL LUNCH TALKS</small>
+      </span>
+    </a>
+    <div class="header-stats" aria-label="数据概览">
+      <div class="header-stat"><strong id="stat-talks">—</strong><span>讲座总数</span></div>
+      <i aria-hidden="true"></i>
+      <div class="header-stat"><strong id="stat-units">—</strong><span>讲者单位数</span></div>
+      <i aria-hidden="true"></i>
+      <div class="header-stat"><strong id="stat-years">—</strong><span>讲座年份范围</span></div>
+    </div>
+    <button class="atlas-back" id="atlasExit" type="button" aria-label="返回导航看板">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14.5 5-7 7 7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>返回看板</span>
+    </button>
+  </header>
+
+  <aside class="atlas-panel explorer-panel" aria-label="地球探索面板">
+    <div class="explorer-heading">
+      <span class="explorer-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.3"/><path d="M4 12h16M12 4c2.4 2.2 3.6 4.9 3.6 8S14.4 17.8 12 20c-2.4-2.2-3.6-4.9-3.6-8S9.6 6.2 12 4Z" stroke="currentColor" stroke-width="1.1"/></svg>
+      </span>
+      <div><span class="eyebrow">SPEAKER ATLAS</span><strong>定位讲者单位</strong></div>
+    </div>
+
+    <label class="search-box" for="unit-search">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <input id="unit-search" type="search" autocomplete="off" placeholder="国家 / 单位 / 城市 / 讲者" aria-label="搜索并定位国家、单位、城市或讲者">
+      <kbd>ESC</kbd>
+    </label>
+    <div id="search-results" class="search-results" hidden></div>
+
+    <button id="country-toggle" class="country-toggle" type="button" aria-expanded="false" aria-controls="country-list">
+      <span>国家 / 地区</span><small>选择后放大</small>
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <nav id="country-list" class="country-list" aria-label="有讲者单位的国家和地区" hidden></nav>
+
+    <details class="data-note">
+      <summary aria-label="关于单位位置" title="关于单位位置"><span class="info-dot">i</span></summary>
+      <p id="location-note"></p>
+    </details>
+  </aside>
+
+  <section id="country-panel" class="atlas-panel country-panel" aria-live="polite" hidden>
+    <button id="close-country" class="icon-button close-country" type="button" aria-label="返回全球视角">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </button>
+    <div class="eyebrow">COUNTRY FOCUS</div>
+    <h2 id="country-title"></h2>
+    <p id="country-summary" class="country-summary"></p>
+    <div id="province-controls" class="province-controls" hidden>
+      <div class="province-heading"><span>省份分区</span><small>点击放大</small></div>
+      <div id="province-list" class="province-list" aria-label="中国省份分区"></div>
+    </div>
+    <div id="focused-unit-card" class="focused-unit-card" hidden>
+      <div><small>已定位单位</small><strong id="focused-unit-name"></strong></div>
+      <a id="focused-unit-link" href="institution.html">讲座 →</a>
+    </div>
+    <div class="section-label"><span>单位列表</span><small>点击查看讲座</small></div>
+    <div id="country-units" class="country-units"></div>
+  </section>
+
+  <aside id="zoom-inset" class="atlas-panel zoom-inset" aria-label="局部区域放大图" hidden>
+    <header class="inset-header">
+      <div><span class="eyebrow">LOCAL ENLARGEMENT</span><h3 id="inset-title">局部放大</h3></div>
+      <button id="inset-close" class="icon-button inset-close" type="button" aria-label="收起局部放大图">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="inset-flow">
+      <section class="inset-stage">
+        <div class="inset-stage-head"><span>区域总览</span><small id="inset-overview-caption">点击省份放大</small></div>
+        <div id="inset-overview" class="inset-canvas" role="img" tabindex="0" aria-label="所选国家的局部区域总览图"></div>
+      </section>
+      <div class="inset-connector" aria-hidden="true">
+        <svg viewBox="0 0 20 34" fill="none"><path d="M4 3h12v11M10 14v8M10 22l-6 5m6-5 6 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>局部放大</span>
+      </div>
+      <section id="inset-detail-stage" class="inset-stage">
+        <div class="inset-stage-head"><span id="inset-detail-title">城市细节</span><small id="inset-detail-caption">点选单位查看讲座</small></div>
+        <div id="inset-detail" class="inset-canvas" role="img" tabindex="0" aria-label="密集城市局部放大图"></div>
+      </section>
+    </div>
+    <div id="inset-city-tabs" class="inset-city-tabs" aria-label="密集城市局部放大切换"></div>
+    <div id="inset-unit-list" class="inset-unit-list" aria-label="局部单位列表"></div>
+  </aside>
+
+  <div class="globe-legend" aria-label="讲座场次图例">
+    <span class="globe-legend-title">讲座场次</span>
+    <span class="globe-legend-item"><i style="--dot-color:#fac858"></i>1 场</span>
+    <span class="globe-legend-item"><i style="--dot-color:#91cc75"></i>2–3 场</span>
+    <span class="globe-legend-item"><i style="--dot-color:#66ccff"></i>4+ 场</span>
+    <span class="globe-legend-item globe-legend-dense"><i class="legend-dense"></i>讲座密集地区</span>
+  </div>
+
+  <div class="view-controls" aria-label="地球视角控制">
+    <span class="zoom-hint">滚轮缩放 · 拖拽旋转</span>
+    <button id="zoom-out" type="button" title="缩小 3D 地球" aria-label="缩小 3D 地球">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="m15.5 15.5 4 4M7.5 10.5h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>缩小</span>
+    </button>
+    <button id="zoom-in" type="button" title="放大 3D 地球" aria-label="放大 3D 地球">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="m15.5 15.5 4 4M7.5 10.5h6M10.5 7.5v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>放大</span>
+    </button>
+    <span class="zoom-level" id="zoom-level" title="当前缩放倍率（全球视角为 1.0×）">1.0×</span>
+    <button id="exit-zoom" type="button" title="退出国家/省份放大，保持当前朝向" aria-label="退出国家或省份放大，保持当前朝向">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 4v4.5a.5.5 0 0 1-.5.5H4M15 4v4.5a.5.5 0 0 0 .5.5H20M9 20v-4.5a.5.5 0 0 0-.5-.5H4M15 20v-4.5a.5.5 0 0 1 .5-.5H20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>退出放大</span>
+    </button>
+    <span class="control-divider" aria-hidden="true"></span>
+    <button id="reset-view" type="button" title="重置为全球视角">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.7 9A8 8 0 1 1 4 14M4.7 9V4.5M4.7 9h4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>重置视角</span>
+    </button>
+    <span class="control-divider" aria-hidden="true"></span>
+    <button id="rotate-toggle" type="button" aria-pressed="true" title="开启或暂停自动旋转">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.5 8A8 8 0 1 0 20 14M19.5 8V3.8M19.5 8h-4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>自动旋转</span><i class="toggle-dot"></i>
+    </button>
+  </div>
+
+  <div id="hover-layer" class="hover-layer" aria-hidden="true">
+    <div id="map-pin" class="map-pin">
+      <svg viewBox="0 0 54 68" fill="none">
+        <defs><filter id="pin-shadow" x="-50%" y="-30%" width="200%" height="200%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".45"/></filter></defs>
+        <path filter="url(#pin-shadow)" d="M27 2C13.5 2 3 12.3 3 25.2 3 42.4 27 65 27 65s24-22.6 24-39.8C51 12.3 40.5 2 27 2Z" fill="#ef555b" stroke="#ff9295" stroke-width="1.4"/>
+        <circle cx="27" cy="25" r="8" fill="#fff"/>
+        <circle cx="27" cy="25" r="4.2" fill="#ef555b" fill-opacity=".16"/>
+      </svg>
+    </div>
+    <div id="hover-card" class="hover-card">
+      <strong id="hover-name"></strong>
+      <span id="hover-location"></span>
+      <small id="hover-action"></small>
+    </div>
+  </div>
+
+  <footer class="source-footer">数据来源：<span id="source-name"></span> · 本地离线数据</footer>
+
+  <div id="loading" class="loading-screen" role="status">
+    <div class="loading-orbit" aria-hidden="true"><i></i></div>
+    <strong>正在构建讲者星图</strong>
+    <span>载入 3D 地球与讲座数据…</span>
+  </div>
+  <div id="fatal-error" class="fatal-error" hidden role="alert">
+    <strong>3D 地球暂时无法启动</strong>
+    <p>请使用支持 WebGL 的新版 Chrome 或 Edge，并确认浏览器已开启硬件加速。</p>
+    <pre id="error-detail"></pre>
+  </div>
+  <div id="atlasServerNotice" hidden>
+    <div class="asn-card">
+      <span class="eyebrow">LOCAL SERVER REQUIRED</span>
+      <strong>3D 地球需要通过本地服务打开</strong>
+      <p>直接双击 <code>index.html</code> 时，浏览器会以 <code>file://</code> 协议拦截地球贴图，星空和地表会显示为空白。</p>
+      <p>请双击本站点目录下的 <b>「打开本站点.bat」</b>，它会启动本地服务并自动打开浏览器；也可以在本目录运行 <code>python -m http.server 8137</code>，再访问 <code>http://127.0.0.1:8137/</code>。</p>
+      <button class="atlas-back" id="atlasNoticeBack" type="button">返回看板</button>
+    </div>
+  </div>
+</section>
+<script src="data/board.js?v=20261213"></script>
+<script>
+﻿/* ================= 午餐会导航看板 → 数据、筛选、交互 ================= */
+const BOARD = window.BOARD_DATA || { talks: [], years: [] };
+const META = BOARD.counts || {};
+
+const state = { mode: "time", q: "", year: "", category: null, speaker: "", term: "" };
+
+const DATA = (BOARD.talks || []).map((d, i) => ({
+  ...d,
+  _o: i,
+  semester: d.term,
+  episode: "第" + d.issue + "期",
+  field: (d.categories || [])[0] || "未分类",
+  topics: (d.categories || []).slice(1),
+url: d.video || d.official || "",
+  abstract: d.summary || "",
+  _dur: "",
+  _cover: d.cover || ""
+}));
+
+/* ---------- 分类配色 ---------- */
+const CAT_ORDER = ["大模型与语言", "视觉与生成", "智能体与决策", "系统与算力", "安全与可信", "科学与生命", "理论计算", "未分类"];
+const CAT_LIGHT = ["#2a78d6", "#eb6834", "#eda100", "#1baf7a", "#e34948", "#6250d6", "#008300", "#a6a49e"];
+const CAT_DARK = ["#3987e5", "#d95926", "#c98500", "#199e70", "#e66767", "#9085e9", "#008300", "#898781"];
+const isDark = () => document.documentElement.dataset.theme === "dark";
+const catHex = c => {
+  const i = CAT_ORDER.indexOf(c);
+  const k = i >= 0 ? i : CAT_ORDER.length - 1;
+  return isDark() ? CAT_DARK[k] : CAT_LIGHT[k];
+};
+const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/* ---------- 文案 ---------- */
+const I18N = {
+  zh: {
+    title: "全球午餐会导航看板", sub: "上海交通大学计算机学院 · Global Lunch Seminar",
+    navAll: "收录期数", navSpeaker: "演讲者", navCategory: "分类", navSem: "学期", navAtlas: "讲者星图",
+    hintAll: "按时间顺序浏览全部场次", hintSpeaker: "点讲者，进入他的场次", hintCategory: "按主题分类进入场次",
+    hintSem: "按学期进入场次", hintAtlas: "3D 地球 · 按国家 / 单位",
+    searchPh: "搜索标题 / 讲者 / 摘要 / 分类…", fSearch: "内容", fYear: "时间", fCategory: "分类",
+    fSpeaker: "演讲者", fSem: "学期", clear: "清除筛选", chartSem: "按学期分布", chartCat: "按分类分布",
+    all: "全部", modeTime: "时间轴 · 全部场次", modeSpeaker: "按演讲者", modeCategory: "按分类", modeSem: "按学期",
+    unknown: "讲者待补", talks: "场", empty: "没有匹配的场次，试试调整筛选条件。",
+    missingSpeakers: "期讲者待补，未参与分组",
+    foot: "共收录 {n} 期（{y0}–{y1}）· {v} 条回放 · {s} 条摘要。数据来自交大午餐会讲座数据包（2026-12-05 核对版）与学院 B 站官方账号；分类为编辑标签，一场可属多类。"
+  },
+  en: {
+    title: "Global Lunch Seminar Navigator", sub: "Shanghai Jiao Tong University · School of Computer Science",
+    navAll: "Talks", navSpeaker: "Speakers", navCategory: "Topics", navSem: "Semesters", navAtlas: "Speaker Atlas",
+    hintAll: "Browse all talks chronologically", hintSpeaker: "Pick a speaker to see their talks", hintCategory: "Browse talks by topic",
+    hintSem: "Browse talks by semester", hintAtlas: "3D globe · by country / institution",
+    searchPh: "Search title / speaker / abstract / topic…", fSearch: "Content", fYear: "Time", fCategory: "Topic",
+    fSpeaker: "Speaker", fSem: "Semester", clear: "Clear filters", chartSem: "By Semester", chartCat: "By Topic",
+    all: "All", modeTime: "Timeline · all talks", modeSpeaker: "By speaker", modeCategory: "By topic", modeSem: "By semester",
+    unknown: "Speaker TBD", talks: "talks", empty: "No talks match the current filters.",
+    missingSpeakers: "talks have no recorded speaker",
+    foot: "{n} talks ({y0}–{y1}) · {v} replays · {s} abstracts. Data: SJTU lunch-talk dataset (2026-12-05 review) and the school Bilibili account; topics are editorial labels, one talk may have several."
+  }
+};
+const t = k => I18N[document.documentElement.dataset.lang][k] || k;
+
+/* ---------- 派生与筛选 ---------- */
+const yearOf = d => (d.date ? d.date.slice(0, 4) : String(d.term || "").slice(0, 4));
+const speakerList = d => (d.speaker ? d.speaker.split("、").filter(Boolean) : []);
+const termKey = s => {
+  const m = /^(\d{4})([春夏秋冬])/.exec(s || "");
+  return m ? Number(m[1]) * 10 + ({ 春: 1, 夏: 2, 秋: 3, 冬: 4 }[m[2]] || 9) : 0;
+};
+
+function matchQ(d) {
+  const q = state.q.toLowerCase();
+  if (!q) return true;
+  return [d.title, d.speaker, d.summary, d.term, (d.categories || []).join(" ")].join(" ").toLowerCase().includes(q);
+}
+function filtered() {
+  return DATA.filter(d => {
+    if (!matchQ(d)) return false;
+    if (state.year && yearOf(d) !== state.year) return false;
+    if (state.category && !(d.categories || []).includes(state.category)) return false;
+    if (state.speaker && !speakerList(d).includes(state.speaker)) return false;
+    if (state.term && d.term !== state.term) return false;
+    return true;
+  });
+}
+function sortRecent(list) {
+  return list.slice().sort((a, b) => {
+    if (a.date && b.date) return b.date.localeCompare(a.date);
+    if (a.date) return -1;
+    if (b.date) return 1;
+    return a._o - b._o;
+  });
+}
+
+/* ---------- 小组件 ---------- */
+const lk = (f, v, text, cls) =>
+  `<button type="button" class="lk${cls ? " " + cls : ""}" data-f="${f}" data-v="${esc(v)}" title="按「${esc(text)}」查看场次">${esc(text)}</button>`;
+
+const catTags = cats => (cats || []).map(c =>
+  `<button type="button" class="tag" data-f="category" data-v="${esc(c)}" title="查看「${esc(c)}」的全部场次">` +
+  `<span class="dot" style="background:${catHex(c)}"></span>${esc(c)}</button>`).join("");
+
+function fieldTag(f) { return `<span class="tag"><span class="dot" style="background:${catHex(f)}"></span>${esc(f)}</span>`; }
+function topicTags(list) { return (list || []).map(x => `<span class="tag topic">${esc(x)}</span>`).join(""); }
+
+function coverHtml(d, cls) {
+  if (!d._cover) return `<div class="${cls} noimg"><span>${esc(d.episode)}</span></div>`;
+  const img = `<img loading="lazy" src="${esc(d._cover)}" alt="">`;
+  return `<div class="${cls}">${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener" tabindex="-1">${img}</a>` : img}</div>`;
+}
+function titleHtml(d, cls) {
+  return d.url
+    ? `<a class="${cls}" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title)}</a>`
+    : `<div class="${cls}">${esc(d.title)}</div>`;
+}
+function speakerHtml(d) {
+  return d.speaker ? lk("speaker", d.speaker, d.speaker) : `<span class="muted">${t("unknown")}</span>`;
+}
+function dateHtml(d, cls) {
+  return d.date
+    ? lk("year", d.date.slice(0, 4), d.date, "lk-mono" + (cls ? " " + cls : ""))
+    : `<span class="muted">日期待补</span>`;
+}
+
+/* ---------- 卡片 ---------- */
+function timeCard(d) {
+  return `<div class="trow">
+    <div class="trail">
+      <div class="s">${lk("term", d.term, d.term)}</div>
+      <div class="d">${dateHtml(d)}</div>
+      <span class="line"></span><span class="dot"></span>
+    </div>
+    <div class="tcard">
+      ${coverHtml(d, "tc-cover")}
+      <div class="tc-body">
+        ${titleHtml(d, "tc-title")}
+        <div class="tc-meta">${speakerHtml(d)}<span>${esc(d.episode)}</span>${d.venue ? `<span>${esc(d.venue)}</span>` : ""}</div>
+        ${d.summary ? `<div class="tc-abs">${esc(d.summary)}</div>` : ""}
+        <div class="tc-tags">${catTags(d.categories)}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- 各浏览模式 ---------- */
+function modeTime(list) {
+  const arr = sortRecent(list);
+  return arr.length ? `<div class="timeline">${arr.map(timeCard).join("")}</div>` : `<div class="empty">${t("empty")}</div>`;
+}
+
+function eCardReal(d) {
+  let cover;
+  if (d._cover) {
+    const img = `<img loading="lazy" src="${esc(d._cover)}" alt="">`;
+    cover = `<div class="ec-cover">${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener" tabindex="-1">${img}</a>` : img}<span class="ec-badge">${esc(d.term)} · ${esc(d.episode)}</span></div>`;
+  } else {
+    cover = `<div class="ec-cover noimg"><span>${esc(d.term)} · ${esc(d.episode)}</span></div>`;
+  }
+  return `<div class="ecard">
+    ${cover}
+    <div class="ec-body">
+      ${titleHtml(d, "ec-title")}
+      <div class="ec-meta">${speakerHtml(d)}${dateHtml(d)}</div>
+      ${d.summary ? `<div class="ec-abs">${esc(d.summary)}</div>` : ""}
+      <div class="ec-tags">${catTags(d.categories)}</div>
+    </div>
+  </div>`;
+}
+
+function groupHtml(title, count, dotColor, sub, cardsHtml) {
+  return `<div class="group">
+    <div class="ghead"><h2><span class="gdot" style="background:${dotColor}"></span>${title}<span class="gsub">${sub || ""}</span></h2>
+    <span class="gcount">${count} ${t("talks")}</span></div>
+    <div class="gcards">${cardsHtml}</div>
+  </div>`;
+}
+
+function modeSpeakers(list) {
+  const groups = new Map();
+  list.forEach(d => speakerList(d).forEach(name => {
+    if (!groups.has(name)) groups.set(name, []);
+    groups.get(name).push(d);
+  }));
+  const entries = [...groups.entries()]
+    .filter(([name]) => !state.speaker || name === state.speaker)
+    .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], "zh"));
+  let html = entries.map(([name, arr]) => groupHtml(
+    lk("speaker", name, name), arr.length, "var(--accent)",
+    arr[0].role ? esc(arr[0].role) : "",
+    sortRecent(arr).map(eCardReal).join("")
+  )).join("");
+  const missing = list.filter(d => !speakerList(d).length).length;
+  if (missing) {
+    html += `<div class="group-note">${missing} ${t("missingSpeakers")}。<button type="button" class="lk" data-mode="time">按时间浏览 →</button></div>`;
+  }
+  return html || `<div class="empty">${t("empty")}</div>`;
+}
+
+function modeCategories(list) {
+  const groups = new Map();
+  list.forEach(d => (d.categories || []).forEach(c => {
+    if (!groups.has(c)) groups.set(c, []);
+    groups.get(c).push(d);
+  }));
+  const entries = [...groups.entries()]
+    .filter(([cat]) => !state.category || cat === state.category)
+    .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], "zh"));
+  if (!entries.length) return `<div class="empty">${t("empty")}</div>`;
+  return entries.map(([cat, arr]) => groupHtml(
+    lk("category", cat, cat), arr.length, catHex(cat), "",
+    sortRecent(arr).map(eCardReal).join("")
+  )).join("");
+}
+
+function modeTerms(list) {
+  const groups = new Map();
+  list.forEach(d => {
+    if (!groups.has(d.term)) groups.set(d.term, []);
+    groups.get(d.term).push(d);
+  });
+  const entries = [...groups.entries()]
+    .filter(([term]) => !state.term || term === state.term)
+    .sort((a, b) => termKey(b[0]) - termKey(a[0]));
+  if (!entries.length) return `<div class="empty">${t("empty")}</div>`;
+  return entries.map(([term, arr]) => groupHtml(
+    lk("term", term, term), arr.length, "var(--accent)", "",
+    sortRecent(arr).map(eCardReal).join("")
+  )).join("");
+}
+
+/* ---------- 图表 ---------- */
+function termChart(list) {
+  const m = {};
+  list.forEach(d => { m[d.term] = (m[d.term] || 0) + 1; });
+  const items = Object.keys(m).sort((a, b) => termKey(b) - termKey(a)).map(k => ({ k, v: m[k] }));
+  const W = 330, H = 172, padL = 24, padB = 32, padT = 16;
+  const max = Math.max(...items.map(i => i.v), 1);
+  const bw = (W - padL - 8) / Math.max(items.length, 1), bh = H - padT - padB;
+  let s = `<line class="axis-line" x1="${padL}" y1="${padT + bh}" x2="${W - 4}" y2="${padT + bh}"/>`;
+  items.forEach((it, i) => {
+    const h = (it.v / max) * bh, x = padL + i * bw + bw * 0.2, w = bw * 0.6;
+    s += `<g data-f="term" data-v="${esc(it.k)}" role="button" tabindex="0"><title>${esc(it.k)} · ${it.v} ${t("talks")}</title>`;
+    s += `<rect class="cbar" x="${x}" y="${padT + bh - h}" width="${w}" height="${Math.max(h, 1)}" rx="3"/>`;
+    s += `<text class="val" x="${x + w / 2}" y="${padT + bh - h - 5}" text-anchor="middle">${it.v}</text>`;
+    s += `<text class="tick" x="${x + w / 2}" y="${padT + bh + 14}" text-anchor="middle">${esc(it.k.slice(2))}</text></g>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t("chartSem")}">${s}</svg>`;
+}
+
+function catChart(list) {
+  const m = {};
+  list.forEach(d => (d.categories || []).forEach(c => { m[c] = (m[c] || 0) + 1; }));
+  const items = Object.entries(m).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh"));
+  const max = Math.max(...items.map(i => i[1]), 1);
+  const lw = 100, rw = 26, barH = 20, gap = 9;
+  const W = 460, H = Math.max(items.length, 1) * (barH + gap) + 2;
+  let s = "";
+  items.forEach(([c, n], i) => {
+    const y = i * (barH + gap), w = Math.max((n / max) * (W - lw - rw - 16), 6);
+    s += `<g data-f="category" data-v="${esc(c)}" role="button" tabindex="0"><title>${esc(c)} · ${n} ${t("talks")}</title>`;
+    s += `<rect x="${lw}" y="${y}" width="${w}" height="${barH}" rx="4" fill="${catHex(c)}"/>`;
+    s += `<text class="lbl" x="${lw - 8}" y="${y + barH / 2 + 4}" text-anchor="end">${esc(c)}</text>`;
+    s += `<text class="val" x="${lw + w + 8}" y="${y + barH / 2 + 4}">${n}</text></g>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t("chartCat")}">${s}</svg>`;
+}
+
+/* ---------- 渲染 ---------- */
+function render() {
+  const list = filtered();
+  const m = state.mode;
+  const html = m === "speaker" ? modeSpeakers(list)
+    : m === "category" ? modeCategories(list)
+    : m === "term" ? modeTerms(list)
+    : modeTime(list);
+  document.getElementById("content").innerHTML = html;
+  document.getElementById("chartSem").innerHTML = termChart(list);
+  document.getElementById("chartField").innerHTML = catChart(list);
+
+  const labels = { time: t("modeTime"), speaker: t("modeSpeaker"), category: t("modeCategory"), term: t("modeSem") };
+  document.getElementById("modebar").textContent = labels[m] + " · " + list.length + " " + t("talks");
+  document.querySelectorAll(".portal").forEach(p => p.classList.toggle("active", p.dataset.mode === m));
+  renderActiveBar();
+}
+
+function renderNums() {
+  document.getElementById("numAll").textContent = DATA.length;
+  document.getElementById("numSpeaker").textContent = BOARD.speakerCount || new Set(DATA.flatMap(speakerList)).size;
+  document.getElementById("numField").textContent = BOARD.categoryCount || new Set(DATA.flatMap(d => d.categories || [])).size;
+  document.getElementById("numSem").textContent = BOARD.termCount || new Set(DATA.map(d => d.term)).size;
+
+  const years = BOARD.years && BOARD.years.length ? BOARD.years : [...new Set(DATA.map(yearOf))].sort().reverse();
+  const y0 = years[years.length - 1] || "", y1 = years[0] || "";
+  const stat = document.getElementById("statline");
+  if (stat) {
+    stat.innerHTML = `<span><b>${DATA.length}</b> 期</span><span><b>${y0}–${y1}</b></span>` +
+      `<span><b>${document.getElementById("numSpeaker").textContent}</b> 位讲者</span>` +
+      `<span><b>${document.getElementById("numField").textContent}</b> 个分类</span>` +
+      `<span><b>${META.video || 0}</b> 条回放</span>`;
+  }
+  const foot = document.querySelector(".foot");
+  if (foot) {
+    foot.textContent = t("foot").replace("{n}", DATA.length).replace("{y0}", y0).replace("{y1}", y1)
+      .replace("{v}", META.video || 0).replace("{s}", META.summary || 0);
+  }
+}
+
+function activeFilterList() {
+  const out = [];
+  if (state.q) out.push({ f: "q", label: "搜索：" + state.q });
+  if (state.year) out.push({ f: "year", label: state.year + " 年" });
+  if (state.category) out.push({ f: "category", label: state.category });
+  if (state.speaker) out.push({ f: "speaker", label: state.speaker });
+  if (state.term) out.push({ f: "term", label: state.term });
+  return out;
+}
+function renderActiveBar() {
+  const bar = document.getElementById("activeBar");
+  if (!bar) return;
+  const parts = activeFilterList();
+  bar.hidden = parts.length === 0;
+  bar.innerHTML = parts.length
+    ? `<span class="flabel">当前</span>` +
+      parts.map(p => `<span class="fchip"><span>${esc(p.label)}</span><button type="button" data-clear="${p.f}" aria-label="移除筛选">×</button></span>`).join("") +
+      `<button type="button" class="clear" data-clear="all">清除全部</button>`
+    : "";
+}
+
+/* ---------- 筛选控件 ---------- */
+function buildChips() {
+  const yc = {};
+  DATA.forEach(d => { const y = yearOf(d); yc[y] = (yc[y] || 0) + 1; });
+  const years = Object.keys(yc).sort((a, b) => b.localeCompare(a));
+  document.getElementById("yearChips").innerHTML = years.map(y =>
+    `<button type="button" class="chip ${state.year === y ? "on" : ""}" data-f="year" data-v="${y}">${y}<span class="cnt">${yc[y]}</span></button>`).join("");
+
+  const cc = {};
+  DATA.forEach(d => (d.categories || []).forEach(c => { cc[c] = (cc[c] || 0) + 1; }));
+  const cats = Object.keys(cc).sort((a, b) => cc[b] - cc[a] || a.localeCompare(b, "zh"));
+  document.getElementById("catChips").innerHTML = cats.map(c =>
+    `<button type="button" class="chip ${state.category === c ? "on" : ""}" data-f="category" data-v="${esc(c)}"><span class="dot" style="background:${catHex(c)}"></span>${esc(c)}<span class="cnt">${cc[c]}</span></button>`).join("");
+}
+
+function buildSelects() {
+  const count = {};
+  DATA.forEach(d => speakerList(d).forEach(s => { count[s] = (count[s] || 0) + 1; }));
+  const names = Object.keys(count).sort((a, b) => count[b] - count[a] || a.localeCompare(b, "zh"));
+  document.getElementById("speakerSel").innerHTML = `<option value="">${t("all")} · ${t("fSpeaker")}</option>` +
+    names.map(s => `<option value="${esc(s)}" ${state.speaker === s ? "selected" : ""}>${esc(s)}（${count[s]}）</option>`).join("");
+
+  const terms = [...new Set(DATA.map(d => d.term))].sort((a, b) => termKey(b) - termKey(a));
+  document.getElementById("semSel").innerHTML = `<option value="">${t("all")} · ${t("fSem")}</option>` +
+    terms.map(s => `<option value="${esc(s)}" ${state.term === s ? "selected" : ""}>${esc(s)}</option>`).join("");
+}
+
+/* ---------- 交互 ---------- */
+function syncControls() {
+  document.getElementById("q").value = state.q;
+  const sp = document.getElementById("speakerSel");
+  if (sp) sp.value = state.speaker;
+  const sem = document.getElementById("semSel");
+  if (sem) sem.value = state.term;
+  document.querySelectorAll("#yearChips .chip").forEach(b => b.classList.toggle("on", b.dataset.v === state.year));
+  document.querySelectorAll("#catChips .chip").forEach(b => b.classList.toggle("on", b.dataset.v === state.category));
+}
+
+function scrollToResults() {
+  const target = document.querySelector(".filters");
+  if (!target) return;
+  const y = target.getBoundingClientRect().top + window.scrollY - 12;
+  window.scrollTo({ top: Math.max(y, 0), behavior: "smooth" });
+}
+
+function applyFilter(field, value) {
+  if (field === "year") state.year = state.year === value ? "" : value;
+  else if (field === "category") state.category = state.category === value ? null : value;
+  else if (field === "speaker") state.speaker = state.speaker === value ? "" : value;
+  else if (field === "term") state.term = state.term === value ? "" : value;
+  else if (field === "q") state.q = value;
+  syncControls();
+  render();
+  scrollToResults();
+}
+
+function clearKey(key) {
+  if (key === "all") {
+    state.q = ""; state.year = ""; state.category = null; state.speaker = ""; state.term = "";
+  } else if (key === "year") state.year = "";
+  else if (key === "category") state.category = null;
+  else if (key === "speaker") state.speaker = "";
+  else if (key === "term") state.term = "";
+  else if (key === "q") state.q = "";
+  syncControls();
+  render();
+}
+
+function switchMode(mode) {
+  if (!mode) return;
+  state.mode = mode;
+  state.year = ""; state.category = null; state.speaker = ""; state.term = "";
+  syncControls();
+  render();
+  scrollToResults();
+}
+
+document.getElementById("q").addEventListener("input", e => { state.q = e.target.value.trim(); render(); });
+document.getElementById("clear").addEventListener("click", () => clearKey("all"));
+document.getElementById("speakerSel").addEventListener("change", e => { state.speaker = e.target.value; render(); });
+document.getElementById("semSel").addEventListener("change", e => { state.term = e.target.value; render(); });
+
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-clear]");
+  if (c) { clearKey(c.dataset.clear); return; }
+  const m = e.target.closest("[data-mode]");
+  if (m) { switchMode(m.dataset.mode); return; }
+  const f = e.target.closest("[data-f]");
+  if (f) { applyFilter(f.dataset.f, f.dataset.v); }
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const g = e.target.closest && e.target.closest("[data-f][role='button']");
+  if (g) { e.preventDefault(); applyFilter(g.dataset.f, g.dataset.v); }
+});
+
+document.getElementById("btnLang").addEventListener("click", () => {
+  const h = document.documentElement;
+  h.dataset.lang = h.dataset.lang === "zh" ? "en" : "zh";
+  applyI18n(); buildChips(); buildSelects(); renderNums(); render();
+});
+document.getElementById("btnTheme").addEventListener("click", () => {
+  const h = document.documentElement;
+  h.dataset.theme = h.dataset.theme === "light" ? "dark" : "light";
+  localStorage.setItem("theme", h.dataset.theme);
+  buildChips(); renderNums(); render();
+});
+
+function applyI18n() {
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+}
+
+(function init() {
+  const saved = localStorage.getItem("theme");
+  if (saved) document.documentElement.dataset.theme = saved;
+  applyI18n(); renderNums(); buildChips(); buildSelects(); render();
+})();
+</script>
+
+<script src="components/bgm.js"></script>
+<script src="components/mascot.js"></script>
+<script>
+/* ================= 组件整合：背景音乐 + 看板娘 ================= */
+(function(){
+  /* ---------- 背景音乐：绑定顶栏按钮 ---------- */
+  BgmKit.init({ src: "assets/bgm.mp3", volume: 0.75, button: "#musicBtn", fx: true });
+
+  /* ---------- 向导面板 ---------- */
+  const panel = document.getElementById("guidePanel");
+  const body  = document.getElementById("gpBody");
+  const dock  = document.getElementById("mascotDock");
+  const toggle = document.getElementById("dockToggle");
+  let last = -1;
+
+  function pick(){
+    if(!DATA.length) return null;
+    let i = Math.floor(Math.random() * DATA.length);
+    if(DATA.length > 1 && i === last) i = (i + 1) % DATA.length;
+    last = i;
+    return DATA[i];
+  }
+
+  function renderGuide(){
+    const d = pick();
+    if(!d){ body.innerHTML = '<div class="gp-abs">暂无讲座数据。</div>'; return; }
+    const speaker = d.speaker === "未知" ? t("unknown") : d.speaker;
+    body.innerHTML =
+      '<a class="gp-talk" href="' + d.url + '" target="_blank" rel="noopener">' + esc(d.title) + '</a>' +
+      '<div class="gp-meta">' + esc(speaker) + ' · ' + esc(d.semester) + ' · ' + esc(d.date) + ' · ' + esc(d._dur || "") + '</div>' +
+      '<div class="gp-abs">' + esc(d.abstract || "") + '</div>' +
+      '<div class="ec-tags">' + fieldTag(d.field) + topicTags(d.topics) + '</div>';
+  }
+
+  function openGuide(){
+    if(!panel.classList.contains("open")) renderGuide();
+    panel.classList.add("open");
+    panel.setAttribute("aria-hidden", "false");
+  }
+  function closeGuide(){
+    panel.classList.remove("open");
+    panel.setAttribute("aria-hidden", "true");
+  }
+
+  document.getElementById("gpClose").addEventListener("click", closeGuide);
+  document.getElementById("gpShuffle").addEventListener("click", renderGuide);
+  document.getElementById("gpTop").addEventListener("click", function(){
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeGuide(); });
+
+  /* ---------- 举牌按钮（连点 6 次触发飞行彩蛋） ---------- */
+  MascotKit.mountButton("#mascotSlot", {
+    id: "mascotBtn",
+    video: "mascot_btn.mp4",
+    height: 118,
+    onClick: openGuide,
+    easter: { times: 6 }
+  });
+  document.getElementById("gpStage").innerHTML = MascotKit.mascotVideo("think");
+
+  /* ---------- 停靠位收起 / 展开 ---------- */
+  toggle.addEventListener("click", function(){
+    const min = dock.classList.toggle("min");
+    toggle.textContent = min ? "向导" : "收起";
+    toggle.setAttribute("aria-label", min ? "展开向导" : "收起向导");
+    if(min) closeGuide();
+  });
+
+  /* ---------- 开场引导文案 ---------- */
+  MascotKit.config({
+    intro: {
+      text: "算力充盈，链路畅通，欢迎来到午餐会的世界",
+      name: "向导小姐",
+      brand: "交大全球午餐会",
+      typeSpeed: 48
+    }
+  });
+})();
+</script>
+
+<script src="data/lectures.js"></script>
+<script>
+/* ============ 星图视图控制器：把 3D 地球作为看板的第 5 个界面 ============ */
+(function () {
+  const ATLAS_SCRIPTS = [
+    "assets/echarts-5.6.0.min.js",
+    "assets/echarts-gl-2.0.9.min.js",
+    "assets/world.js",
+    "assets/china.js",
+    "assets/city-shanghai.js",
+    "assets/city-beijing.js",
+    "assets/city-shenzhen.js",
+    "assets/city-hangzhou.js",
+    "assets/city-singapore.js",
+    "app.js?v=20261213b"
+  ];
+  const DEFAULT_TITLE = "全球午餐会导航看板 · Global Lunch Seminar";
+  const view = document.getElementById("atlasView");
+  const portal = document.getElementById("portalAtlas");
+  let loaded = false;
+  let loading = null;
+  let active = false;
+  let savedScroll = 0;
+
+  // 门户卡片上的单位数来自星图数据
+  const meta = window.LUNCH_DATA && window.LUNCH_DATA.meta;
+  const unitCount = document.getElementById("numUnits");
+  if (unitCount && meta && Number(meta.institutionCount)) {
+    unitCount.textContent = meta.institutionCount;
+  }
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const el = document.createElement("script");
+      el.src = src;
+      el.async = false;
+      el.onload = () => resolve();
+      el.onerror = () => reject(new Error("无法载入 " + src));
+      document.body.appendChild(el);
+    });
+  }
+
+  function loadAtlas() {
+    if (loading) return loading;
+    loading = ATLAS_SCRIPTS.reduce(
+      (chain, src) => chain.then(() => loadScript(src)),
+      Promise.resolve()
+    ).then(() => { loaded = true; });
+    return loading;
+  }
+
+  function syncUrl() {
+    try {
+      const url = new URL(window.location.href);
+      if (active) url.searchParams.set("view", "atlas");
+      else url.searchParams.delete("view");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    } catch (e) {
+      // 某些环境（例如 file:// 下的旧内核）不支持改地址，忽略即可
+    }
+  }
+
+  function enterAtlas() {
+    if (active) return;
+    active = true;
+    savedScroll = window.scrollY;
+    document.body.classList.add("atlas-active");
+    view.hidden = false;
+    syncUrl();
+    // 地球界面自带引导，直接进入时不再叠加开场 GALGAME 层
+    const intro = document.getElementById("introOverlay");
+    if (intro) intro.remove();
+    const guide = document.getElementById("guidePanel");
+    if (guide) guide.classList.remove("open");
+    // file:// 下 WebGL 贴图会被 CORS 拦截，先提示改用本地服务
+    if (window.location.protocol === "file:") {
+      const loading = document.getElementById("loading");
+      if (loading) loading.style.display = "none";
+      const notice = document.getElementById("atlasServerNotice");
+      if (notice) notice.hidden = false;
+      return;
+    }
+    const activate = () => {
+      if (window.lunchAtlas && window.lunchAtlas.setActive) window.lunchAtlas.setActive(true);
+    };
+    if (loaded) { activate(); return; }
+    loadAtlas().then(activate).catch((error) => {
+      console.error(error);
+      const detail = document.getElementById("error-detail");
+      if (detail) detail.textContent = error.message;
+      const fatal = document.getElementById("fatal-error");
+      if (fatal) fatal.hidden = false;
+    });
+  }
+
+  function exitAtlas() {
+    if (!active) return;
+    active = false;
+    if (window.lunchAtlas && window.lunchAtlas.setActive) window.lunchAtlas.setActive(false);
+    view.hidden = true;
+    document.body.classList.remove("atlas-active");
+    const notice = document.getElementById("atlasServerNotice");
+    if (notice) notice.hidden = true;
+    document.title = DEFAULT_TITLE;
+    syncUrl();
+    window.scrollTo(0, savedScroll);
+  }
+
+  portal.addEventListener("click", enterAtlas);
+  document.getElementById("atlasExit").addEventListener("click", exitAtlas);
+  document.getElementById("atlasNoticeBack").addEventListener("click", exitAtlas);
+  document.getElementById("atlasBrand").addEventListener("click", (event) => {
+    event.preventDefault();
+    exitAtlas();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !active) return;
+    // 星图内的搜索框自己处理 ESC，先把焦点交回页面
+    const el = document.activeElement;
+    if (el && view.contains(el) && (el.tagName === "INPUT" || el.tagName === "TEXTAREA")) return;
+    exitAtlas();
+  });
+
+  // 支持 index.html?view=atlas（例如从单位详情页返回）
+  if (new URLSearchParams(window.location.search).get("view") === "atlas") enterAtlas();
+})();
+</script>
+</body>
+</html>

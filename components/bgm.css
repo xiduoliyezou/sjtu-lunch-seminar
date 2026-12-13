@@ -1,0 +1,48 @@
+/* ============================================================
+ * BGM 背景音乐组件 · 样式（自包含，不依赖宿主页面变量）
+ * 引入：<link rel="stylesheet" href="components/bgm.css">
+ * 说明：颜色固定为蓝白科技风；如需换成自己站点的配色，直接改下面色值。
+ * ============================================================ */
+
+/* ---------- 播放按钮（可绑定已有按钮，也可由 bgm.js 自动挂一个） ---------- */
+.music-btn{
+  position:relative;overflow:visible;display:flex;align-items:center;gap:7px;
+  border:1px solid rgba(42,120,214,.16);background:#fff;border-radius:20px;
+  padding:8px 15px;font-family:inherit;font-size:13px;color:#2A78D6;cursor:pointer;
+}
+.music-btn.on{color:#fff;border-color:transparent;animation:bgmGradient 4s ease-in-out infinite;background-size:220% 220%;box-shadow:0 0 14px rgba(42,120,214,.45)}
+.music-btn.on::before{content:"";position:absolute;inset:-3px;border-radius:23px;border:1.5px solid rgba(103,190,249,.7);animation:bgmPulse 1.6s ease-out infinite;pointer-events:none}
+.music-btn.on::after{content:"";position:absolute;top:-2px;right:10px;width:3px;height:9px;background:#FFF7C2;filter:blur(.5px);opacity:0;animation:bgmBolt 2.4s linear infinite;pointer-events:none}
+@keyframes bgmGradient{0%,100%{background:linear-gradient(135deg,#2A78D6,#3B82F6)}33%{background:linear-gradient(135deg,#1E5FBF,#38BDF8)}66%{background:linear-gradient(135deg,#2A78D6,#7C6FF0)}}
+@keyframes bgmPulse{0%{transform:scale(1);opacity:.8}70%{transform:scale(1.12);opacity:0}100%{transform:scale(1.12);opacity:0}}
+@keyframes bgmBolt{0%,88%,100%{opacity:0;transform:rotate(0deg)}90%{opacity:.95;transform:rotate(12deg)}92%{opacity:.2}94%{opacity:.9}}
+
+/* 自动挂载的悬浮按钮（右上角） */
+#bgmFloatBtn{position:fixed;right:18px;top:18px;z-index:60}
+
+/* ---------- 播放特效层：扫描线 + 流星光轨 + 底部频谱柱 + 两侧雷霆 ---------- */
+#fxLayer{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;transition:opacity .4s}
+#fxLayer.show{opacity:1}
+#fxScan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(20,60,110,.06) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+#fxStars{position:absolute;inset:0;overflow:hidden}
+.fx-star{position:absolute;width:2px;height:38px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.95),rgba(255,255,255,0));border-radius:2px;filter:blur(.3px);transform:rotate(28deg);animation:fxFall linear infinite}
+@keyframes fxFall{0%{top:-12%;opacity:0}12%{opacity:.9}100%{top:112%;opacity:.15}}
+#fxBars{position:absolute;left:0;right:0;bottom:0;height:74px;display:flex;align-items:flex-end;justify-content:center;gap:3px;opacity:.5}
+.fx-bar{width:4px;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#38BDF8,#1E5FBF);transform-origin:bottom;transform:scaleY(.25);animation:fxBar 1s ease-in-out infinite}
+@keyframes fxBar{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(var(--h,1))}}
+.fx-current{position:absolute;top:0;bottom:0;width:22%;pointer-events:none}
+.fx-current.left{left:0}
+.fx-current.right{right:0;transform:scaleX(-1)}
+.fx-current svg{width:100%;height:100%;overflow:visible}
+.fx-current .bolt{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(255,255,255,.95)) drop-shadow(0 0 14px rgba(180,220,255,.8))}
+.fx-current .main{stroke-width:2.6}
+.fx-current .branch{stroke-width:1.4;opacity:.85}
+.fx-current{animation:fxBoltFlash 1.2s steps(1) infinite}
+.fx-current.right{animation-delay:.6s}
+@keyframes fxBoltFlash{0%,100%{opacity:.25}8%{opacity:1}16%{opacity:.3}24%{opacity:.95}40%{opacity:.35}60%{opacity:.9}80%{opacity:.3}}
+
+@media (prefers-reduced-motion:reduce){
+  .music-btn.on,.music-btn.on::before,.music-btn.on::after{animation:none}
+  #fxLayer,#fxLayer *{animation:none!important}
+}
+@media (max-width:640px){#bgmFloatBtn{right:10px;top:10px}}
